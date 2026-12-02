@@ -24,11 +24,11 @@ def reverse_dependencies(graph, target):
             reverse.setdefault(dep, []).append(node)
     if target not in reverse:
         raise ValueError(f'package not found in graph: {target}')
-    result = build_graph(_MappingRepository(reverse), target)
+    result = build_graph(MappingRepository(reverse), target)
     return sorted(node for node in result if node != target)
 
 
-class _MappingRepository:
+class MappingRepository:
     def __init__(self, graph):
         self.graph = graph
 

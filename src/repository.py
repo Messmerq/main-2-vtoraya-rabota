@@ -18,21 +18,27 @@ class TestRepository:
             self.data = json.load(file)
         if not isinstance(self.data, dict):
             raise ValueError('test repository must be a JSON object')
-        for key, values in self.data.items():
-            if not TEST_NAME.fullmatch(key) or not isinstance(values, list):
-                raise ValueError('invalid test repository entry')
-            if any(not isinstance(v, str) or not TEST_NAME.fullmatch(v)
-                   for v in values):
-                raise ValueError('test dependency names must be uppercase')
-        missing = {v for values in self.data.values() for v in values}
-        if missing - self.data.keys():
-            raise ValueError('all test dependencies must have entries')
+        validate_entries(self.data)
 
     def dependencies(self, package):
         """Return direct dependencies of a test package."""
         if package not in self.data:
             raise ValueError(f'package not found: {package}')
         return self.data[package]
+
+
+def validate_entries(data):
+    """Validate all entries and ensure referenced packages exist."""
+    for key, values in data.items():
+        if not TEST_NAME.fullmatch(key) or not isinstance(values, list):
+            raise ValueError('invalid test repository entry')
+        if any(not isinstance(v, str) or not TEST_NAME.fullmatch(v)
+               for v in values):
+            raise ValueError('test dependency names must be uppercase')
+    missing = {v for values in data.values() for v in values}
+    if missing - data.keys():
+        raise ValueError('all test dependencies must have entries')
+
 
 
 class PyPIRepository:
